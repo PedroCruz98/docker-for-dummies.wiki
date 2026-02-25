@@ -3,7 +3,7 @@
 Before running your first commands, you need to install it on your computer and set it up.  
 That process is not detailed in this article, but you can look into [docker's official documentation](https://docs.docker.com/engine/install/).
 
-### Running Your First Container
+# Running Your First Container
 
 Docker is a tool that builds and runs containers.  
 The most basic workflow for a given container is:
@@ -12,7 +12,7 @@ The most basic workflow for a given container is:
 2. Creating an Image based on that Dockerfile;
 3. Running said Image.
 
-#### 1. Creating a Dockerfile
+## 1. Creating a Dockerfile
 
 Docker builds images by reading the instructions from a Dockerfile.
 
@@ -49,7 +49,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/sampleapp.jar"]
 ```
 
-#### 2. Create an Image based on that Dockerfile
+## 2. Create an Image based on that Dockerfile
 
 The command to create an image is as follows:
 
@@ -69,7 +69,7 @@ docker build -t sampleapp:latest .
 > [!NOTE]
 > The -t  option creates a tag related to our image, allowing us to refer to it by the tag.
 
-#### 3. Running the Image
+## 3. Running the Image
 
 After building the image we can, finally, start our container!
 
