@@ -188,7 +188,7 @@ volumes:
 > [!NOTE]
 > There are other ways to simplify or entirely remove the Dockerfile necessity. That should be done in future investigations.
 
-## Commands
+### Commands
 
 In order to have the commands working properly for the example shown in this article, we need to follow the below file structure:
 
