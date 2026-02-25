@@ -153,7 +153,7 @@ As you can see, we do add `depend_on` configuration that starts this container a
 
 Since we are already defining our environment variables in the yaml file, our next step is to simply Java App’s Dockerfile and remove redundant information.
 
-```docker
+```dockerfile
 FROM openjdk:17-jdk-alpine
 
 WORKDIR /app
