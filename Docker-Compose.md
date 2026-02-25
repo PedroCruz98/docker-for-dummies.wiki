@@ -1,12 +1,17 @@
+### Docker Compose by Example
+
 Docker Compose is a tool for defining and running multi-container applications.
 
-### Base File
+You still need Dockerfiles to create your own images, but their relationships and other configurations can be done in a single yaml file.  
+This file can be a bit complex at first, so **we’ll go layer by layer** building the connections we built on our Java Application and Database.
 
-You still need Dockerfiles to create your own images, but their relationships and other configurations can be done in a single yaml file. This file can be a bit complex at first, so we’ll go layer by layer building the connections we built on our Java App and database.
+#### Base Structure
 
-The base file name defaults to `docker-compose.yaml`, but can be changed to any other, as long as it is referred on the commands. Its base structure  is as such:
+The base file name defaults to `docker-compose.yaml`, but can be changed to any other, as long as it is referred on the commands.
 
 ```yaml
+# docker-compose.yaml
+
 version: '3.9'
 
 services:
@@ -21,15 +26,33 @@ networks:
 
 There are three major components:
 
-1. Services , which is the one component we will explore further, is where we put our containers’ configuration
-2. Volumes  are physical areas of disk space shared between the host and a container, or even between containers. In other words, a volume is a shared directory in the host, visible from some or all containers.
-3. Networks  define the communication rules between containers and the host. Common network zones will make containers’ services discoverable by each other, while private zones will segregate them in virtual sandboxes.
+1. **Services:**  
+The component we'll explore further, is where we put our containers’ configurations.
 
-For our example we will **ignore the networks** (there’s one created by default that fulfills our current needs) and we will **define one volume** for our database to keep its data (that way, if something goes wrong, or if we fully restart our container, all data will be saved).
+2. **Volumes:**  
+Physical areas of disk space shared between the host and a container, or even between containers.  
+In other words, a volume is a shared directory in the host, visible from some or all containers.
 
-Expanding our YAML file, we need to define our 2 services, the Java App and our Database:
+3. **Networks:**  
+Define the communication rules between containers and the host.  
+Common network zones will make containers’ services discoverable by each other,  
+while private zones will segregate them in virtual sandboxes.
+
+> [!IMPORTANT] 
+> In the current document we will:
+> * **Ignore Network** configuration.  
+> *There’s one created by default that fulfills our current needs.*  
+>
+> * **Configure one Volume** only for our database.  
+> *If something goes wrong, or we fully restart our container, all data needs to be saved.*
+
+#### Defining Our Services
+
+Expanding our YAML file, we need to define our 2 services, the `java-app` and our `oracle-db`:
 
 ```yaml
+# docker-compose.yaml
+
 version: '3.9'
 
 services:
@@ -43,9 +66,12 @@ volumes:
   oracle-data: 
 ```
 
-In our example we don't need to create a new image for our database, since the one we were basing it from on the Dockerfile is able to be used directly. That means that we can erase our Database Dockerfile and set it up as such:
+In our example we don't need to create a new image for our database, since the one we were basing it from on the Dockerfile is able to be used directly.  
+That means that we can erase our Database Dockerfile and set it up as such:
 
 ```yaml
+# docker-compose.yaml
+
 version: '3.9'
 
 services:
@@ -70,14 +96,16 @@ volumes:
 
 As you can see, we define a couple of parameters:
 
-1.  image  - Defines container’s base image (more about images above).
-2.  container_name  - Sets the container’s name 
-3.  environment  - Defines the environment variables of the contained system.
-**Syntax**: <variable_name>:<variable_value>
-4.  ports  - Maps the host’s and container’s ports.
-**Syntax**: <host_port>:<container_port>
-5.  volumes  - Maps the host’s and container’s volumes.
-**Syntax**: <host_volume>:<container_volume>
+* `image` - Defines container’s base image.
+* `container_name` - Sets the container’s name.
+* `environment` - Defines the environment variables of the contained system.  
+**syntax**: *<variable_name>*:*<variable_value>*  
+
+* `ports` - Maps the host’s and container’s ports.  
+**syntax**: *<host_port>*:*<container_port>*  
+
+* `volumes` - Maps the host’s and container’s volumes.  
+**syntax**: *<host_volume>*:*<container_volume>*  
 
 After these changes we are ready to setup our Java App. For this component we keep the Dockerfile with its (almost) entire configuration and just need to refer to that same image. That way we have the following:
 
@@ -115,9 +143,11 @@ volumes:
   oracle-data: 
 ```
 
-As you can see, since we don’t need to save anything on disc we don’t define any  volumes   for our application. However, we do add a new configuration:
+As you can see, we do add `depend_on` configuration that starts this container after the defined container.
 
-1.  depend_on  - Only starts this container after the defined container.
+> [!WARNING]
+> Depends on guarantees the starting sequence, but doesn't wait for the first component to be ready
+> before starting the latter.
 
 Since we are already defining our environment variables in the yaml file, our next step is to simply Java App’s Dockerfile and remove redundant information.
 
@@ -130,6 +160,8 @@ EXPOSE 8080
 
 CMD ["java", "-jar", "app.jar"]
 ```
+
+#### Single Env File for Easier Changes
 
 The last step demonstrated in this article is setting our yaml values into variables that can be grouped in a single file. For that we only need to add a  .env  file on the same directory as our yaml file and fill it as such:
 
