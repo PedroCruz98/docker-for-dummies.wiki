@@ -1,5 +1,3 @@
-# Docker
-
 ### The Basics
 
 **Setup & First Commands**
