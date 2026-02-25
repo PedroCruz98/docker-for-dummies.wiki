@@ -1,11 +1,9 @@
-### Docker Compose by Example
-
 Docker Compose is a tool for defining and running multi-container applications.
 
 You still need Dockerfiles to create your own images, but their relationships and other configurations can be done in a single yaml file.  
 This file can be a bit complex at first, so **we’ll go layer by layer** building the connections we built on our Java Application and Database.
 
-#### Base Structure
+## Base Structure
 
 The base file name defaults to `docker-compose.yaml`, but can be changed to any other, as long as it is referred on the commands.
 
@@ -46,7 +44,7 @@ while private zones will segregate them in virtual sandboxes.
 > * **Configure one Volume** only for our database.  
 > *If something goes wrong, or we fully restart our container, all data needs to be saved.*
 
-#### Defining Our Services
+### 1. Defining Our Services
 
 Expanding our YAML file, we need to define our 2 services, the `java-app` and our `oracle-db`:
 
@@ -65,6 +63,8 @@ services:
 volumes:
   oracle-data: 
 ```
+
+### 2. Configuring the Database
 
 In our example we don't need to create a new image for our database, since the one we were basing it from on the Dockerfile is able to be used directly.  
 That means that we can erase our Database Dockerfile and set it up as such:
@@ -94,7 +94,7 @@ volumes:
   oracle-data: 
 ```
 
-As you can see, we define a couple of parameters:
+We defined a couple of parameters:
 
 * `image` - Defines container’s base image.
 * `container_name` - Sets the container’s name.
@@ -106,6 +106,8 @@ As you can see, we define a couple of parameters:
 
 * `volumes` - Maps the host’s and container’s volumes.  
 **syntax**: *<host_volume>*:*<container_volume>*  
+
+### 3. Configuring the Java Application
 
 After these changes we are ready to setup our Java App. For this component we keep the Dockerfile with its (almost) entire configuration and just need to refer to that same image. That way we have the following:
 
@@ -161,7 +163,7 @@ EXPOSE 8080
 CMD ["java", "-jar", "app.jar"]
 ```
 
-#### Single Env File for Easier Changes
+### 4. Single Env File for Easier Changes [Optional]
 
 The last step demonstrated in this article is setting our yaml values into variables that can be grouped in a single file. For that we only need to add a  .env  file on the same directory as our yaml file and fill it as such:
 
@@ -220,7 +222,7 @@ volumes:
 > [!NOTE]
 > There are other ways to simplify or entirely remove the Dockerfile necessity. That should be done in future investigations.
 
-### Commands
+## Commands
 
 In order to have the commands working properly for the example shown in this article, we need to follow the below file structure:
 
