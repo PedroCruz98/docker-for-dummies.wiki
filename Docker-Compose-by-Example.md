@@ -167,7 +167,7 @@ CMD ["java", "-jar", "app.jar"]
 
 The last step demonstrated in this article is setting our yaml values into variables that can be grouped in a single file. For that we only need to add a  .env  file on the same directory as our yaml file and fill it as such:
 
-```bash
+```env
 # Oracle DB
 ORACLE_PASSWORD=mypassword
 APP_USER=myuser
