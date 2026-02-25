@@ -1,4 +1,4 @@
-### Setup & First Commands
+# Setup & First Commands
 
 Before running your first commands, you need to install it on your computer and set it up.  
 That process is not detailed in this article, but you can look into [docker's official documentation](https://docs.docker.com/engine/install/).
