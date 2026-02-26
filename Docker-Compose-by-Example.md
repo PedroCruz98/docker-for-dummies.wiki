@@ -10,8 +10,6 @@ The base file name defaults to `docker-compose.yaml`, but can be changed to any 
 ```yaml
 # docker-compose.yaml
 
-version: '3.9'
-
 services:
   # ...
 
@@ -51,8 +49,6 @@ Expanding our YAML file, we need to define our 2 services, the `java-app` and ou
 ```yaml
 # docker-compose.yaml
 
-version: '3.9'
-
 services:
   oracle-db:
     # ...
@@ -65,6 +61,8 @@ volumes:
 ```
 
 ### 2. Configuring the Database
+
+
 
 In our example we don't need to create a new image for our database, since the one we were basing it from on the Dockerfile is able to be used directly.  
 That means that we can erase our Database Dockerfile and set it up as such:
@@ -182,12 +180,12 @@ DB_SERVICE=FREEPDB1
 Having this file, we can now alter our YAML file to its final version.
 
 ```yaml
-version: '3.9'
+# docker-composee.yaml
 
 services:
   oracle-db:
-    image: gvenzl/oracle-free:23
-    container_name: oracle-db
+    image: compose-db:latest
+    container_name: database
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       APP_USER: ${APP_USER}
@@ -198,14 +196,12 @@ services:
       - oracle-data:/opt/oracle/oradata
 
   java-app:
-    image: sampleapp:latest
-    container_name: java-app
+    image: compose-server:latest
+    container_name: server
     environment:
-      DB_HOST: oracle-db
-      DB_PORT: ${DB_PORT}
-      DB_SERVICE: ${DB_SERVICE}
-      DB_USER: ${APP_USER}
-      DB_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${APP_USER}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+      DATABASE_PORT: ${DB_PORT}
     ports:
       - "${JAVA_APP_PORT}:8080"
     depends_on:
@@ -213,7 +209,6 @@ services:
 
 volumes:
   oracle-data:
-
 ```
 
 > [!WARNING]
