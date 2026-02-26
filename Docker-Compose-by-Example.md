@@ -62,28 +62,27 @@ volumes:
 
 ### 2. Configuring the Database
 
+In this example we'll ignore the existing database image.  
 
-
-In our example we don't need to create a new image for our database, since the one we were basing it from on the Dockerfile is able to be used directly.  
-That means that we can erase our Database Dockerfile and set it up as such:
+Instead, we'll make it so the `docker-compose.yaml` knows how to properly build the image we want similar to the one we had on the `Dockerfile`.  
+To do that, we have to transfer that configuration to our service as represented below:
 
 ```yaml
 # docker-compose.yaml
 
-version: '3.9'
-
 services:
   oracle-db:
     image: gvenzl/oracle-free:23
-    container_name: oracle-db
+    container_name: database
     environment:
-      ORACLE_PASSWORD: ocraclePass
-      APP_USER: appUser
-      APP_USER_PASSWORD: userPass
+      ORACLE_PASSWORD: mypassword
+      APP_USER: mouser
+      APP_USER_PASSWORD: mypassword
     ports:
       - "1521:1521"
     volumes:
       - oracle-data:/opt/oracle/oradata
+      - ./init.sql:/container-entrypoint-initdb.d/init.sql
 
   java-app:
     # ...
@@ -105,35 +104,50 @@ We defined a couple of parameters:
 * `volumes` - Maps the host’s and container’s volumes.  
 **syntax**: *<host_volume>*:*<container_volume>*  
 
-### 3. Configuring the Java Application
+> [!NOTE]
+> ./init.sql:/container-entrypoint-initdb.d/init.sql - mounts our database creation script into the container
 
-After these changes we are ready to setup our Java App. For this component we keep the Dockerfile with its (almost) entire configuration and just need to refer to that same image. That way we have the following:
+### 3. Configuring the Server Application
+
+For the server application, we removed the environment variables from the `Dockerfile` and created a new image: `compose-server:latest`.
+
+```dockerfile
+# Dockerfile
+
+FROM amazoncorretto:17-alpine
+WORKDIR /app
+
+COPY /build/libs/events-0.0.1-SNAPSHOT.jar application.jar
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "/app/application.jar", "--spring.profiles.active=oracle"]
+```
+
+Having done that, we just need to **reference that image** and **configure it**, as shown below.
 
 ```yaml
-version: '3.9'
+# docker-compose.yaml
 
 services:
   oracle-db:
     image: gvenzl/oracle-free:23
     container_name: oracle-db
     environment:
-      ORACLE_PASSWORD: oraclePass
-      APP_USER: appUser
-      APP_USER_PASSWORD: userPass
+      ORACLE_PASSWORD: mypassword
+      APP_USER: myuser
+      APP_USER_PASSWORD: mypassword
     ports:
       - "1521:1521"
     volumes:
       - oracle-data:/opt/oracle/oradata
 
   java-app:
-    image: sampleapp:latest
+    image: compose-server:latest
     container_name: java-app
     environment:
-      DB_HOST: oracle-db
-      DB_PORT: 1521
-      DB_SERVICE: FREEPDB1
-      DB_USER: appUser
-      DB_PASSWORD: userPass
+      APP_USER: myuser
+      APP_USER_PASSWORD: my password
+      DATABASE_PORT: 1521
     ports:
       - "8080:8080"
     depends_on:
@@ -143,36 +157,30 @@ volumes:
   oracle-data: 
 ```
 
-As you can see, we do add `depend_on` configuration that starts this container after the defined container.
+The only thing different that we add is the `depend_on` configuration, that starts this container after the defined container.
 
 > [!WARNING]
 > Depends on guarantees the starting sequence, but doesn't wait for the first component to be ready
 > before starting the latter.
 
-Since we are already defining our environment variables in the yaml file, our next step is to simply Java App’s Dockerfile and remove redundant information.
-
-```dockerfile
-FROM openjdk:17-jdk-alpine
-
-WORKDIR /app
-COPY app.jar app.jar
-EXPOSE 8080
-
-CMD ["java", "-jar", "app.jar"]
-```
-
 ### 4. Single Env File for Easier Changes [Optional]
 
-The last step demonstrated in this article is setting our yaml values into variables that can be grouped in a single file. For that we only need to add a  .env  file on the same directory as our yaml file and fill it as such:
+When we read the `docker-compose.yaml` we come across several repeated values.  
+Those same values are fixed, by now, but could be changed in the future if we were to add some other **services** to our
+configuration.
+
+This implies that we would need to change all those individual references every time we update them.  
+To avoid any error in those future changes, we can set up a file with those variables and reference them in our compose file.
+
+First thing to do is to create our environment file.
 
 ```env
-# Oracle DB
+# .env
+
 ORACLE_PASSWORD=mypassword
 APP_USER=myuser
 APP_USER_PASSWORD=mypassword
 DB_PORT=1521
-
-# Java App
 JAVA_APP_PORT=8080
 DB_SERVICE=FREEPDB1
 ```
@@ -212,10 +220,8 @@ volumes:
 ```
 
 > [!WARNING]
-> We can’t use  .env  file to pass variables to our Dockerfile.
+> The `.env` strategy **only works for** `docker-compose.yaml`, not on `Dockerfile`.
 
-> [!NOTE]
-> There are other ways to simplify or entirely remove the Dockerfile necessity. That should be done in future investigations.
 
 ## Commands
 
