@@ -192,7 +192,7 @@ Having this file, we can now alter our YAML file to its final version.
 
 services:
   oracle-db:
-    image: compose-db:latest
+    image: gvenzl/oracle-free:23
     container_name: database
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
@@ -202,6 +202,7 @@ services:
       - "${DB_PORT}:1521"
     volumes:
       - oracle-data:/opt/oracle/oradata
+      - ./init.sql:/container-entrypoint-initdb.d/init.sql
 
   java-app:
     image: compose-server:latest
